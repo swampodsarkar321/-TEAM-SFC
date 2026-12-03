@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ticket Watch — virtualized list fixture (60 tickets)</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f3f4f6; color: #111827; }
+      .layout { display: flex; height: 100vh; align-items: stretch; }
+      .list { width: 340px; border-right: 1px solid #e5e7eb; background: #fff; display: flex; flex-direction: column; }
+      .list-head { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; font-size: 12px; font-weight: 700; }
+      .list-body { flex: 1 1 auto; overflow-y: auto; position: relative; }
+      .row { display: flex; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; height: 52px; }
+      .row:hover { background: #f8fafc; }
+      .row.sel { background: #ecfdf5; }
+      .avatar { width: 26px; height: 26px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex: 0 0 auto; }
+      .row-main { flex: 1 1 auto; min-width: 0; }
+      .row-top { display: flex; gap: 6px; align-items: baseline; }
+      .row-top b { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .rel { margin-left: auto; font-size: 10px; color: #059669; font-weight: 600; }
+      .subj { font-size: 10px; color: #6b7280; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .snippet { font-size: 10px; color: #374151; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .thread { flex: 1 1 auto; display: flex; flex-direction: column; background: #fff; min-width: 0; }
+      .thread-head { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 13px; font-weight: 700; }
+      .messages { flex: 1 1 auto; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+      .msg { display: flex; flex-direction: column; max-width: 70%; }
+      .msg.agent { align-self: flex-end; align-items: flex-end; }
+      .msg.customer { align-self: flex-start; align-items: flex-start; }
+      .who { font-size: 10px; color: #6b7280; margin-bottom: 3px; }
+      .bubble { padding: 8px 11px; border-radius: 12px; font-size: 12px; }
+      .agent .bubble { background: #dcfce7; color: #14532d; }
+      .customer .bubble { background: #f3f4f6; color: #111827; }
+      .foot2 { font-size: 9.5px; color: #9ca3af; margin-top: 3px; }
+      .editor { border-top: 1px solid #e5e7eb; padding: 10px 16px; }
+      .editor textarea { width: 100%; height: 56px; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; resize: none; font-family: inherit; }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <div class="list">
+        <div class="list-head" id="list-head">Inbox <span id="count">60</span></div>
+        <div class="list-body" id="list-body"></div>
+      </div>
+      <div class="thread" id="thread">
+        <div class="thread-head" id="thread-head">Select a ticket</div>
+        <div class="messages" id="messages"></div>
+        <div class="editor"><textarea placeholder="Write a reply..."></textarea></div>
+      </div>
+    </div>
+
+    <script>
+      /* ---- chrome API stub ---- */
+      function lsGet(key) {
+        try { return localStorage.getItem("sfwstub:" + key); } catch (e) { return null; }
+      }
+      window.chrome = {
+        storage: {
+          sync: {
+            get: async () => ({ sfwSettingsV1: { scanMode: "url", confirmScan: false, loadAllRows: true } }),
+            set: async () => {},
+          },
+          local: {
+            get: async (key) => {
+              const v = lsGet(key);
+              return v ? { [key]: JSON.parse(v) } : {};
+            },
+            set: async (obj) => {
+              for (const k of Object.keys(obj)) {
+                try { localStorage.setItem("sfwstub:" + k, JSON.stringify(obj[k])); } catch (e) {}
+              }
+            },
+            remove: async (key) => {
+              try { localStorage.removeItem("sfwstub:" + key); } catch (e) {}
+            },
+          },
+          onChanged: { addListener: () => {} },
+        },
+        runtime: {
+          onMessage: { addListener: () => {} },
+          sendMessage: () => {},
+          getURL: (p) => p,
+        },
+      };
+      window.confirm = () => true;
+
+      const NAMES = ["Shoply", "Unique Leather BD", "Poetic Charms", "Champion corner", "AMZAD FOOD", "Fretora music"];
+      const SUBJECTS = ["Support", "Parcel damaged or missing", "Delivery delay", "Payment issue", "Return request"];
+      const TOTAL = 60;
+      const ROW_H = 52;
+      const BUFFER = 5;
+
+      const tickets = [];
+      for (let i = 0; i < TOTAL; i++) {
+        const id = String(3885000 + i);
+        const customerLast = i % 3 !== 0;
+        tickets.push({
+          id,
+          name: NAMES[i % NAMES.length] + " " + (i + 1),
+          rel: i < 3 ? (i + 1) + "m" : (i + 1) + "h",
+          subject: SUBJECTS[i % SUBJECTS.length],
+          snippet: "Customer message number " + (i + 1),
+          msgs: customerLast
+            ? [
+                { s: "agent", who: "MD. SHOHANUR RAHMAN SWAMPOD", role: "Agent", text: "Apnar ticket ta dekhechi", time: "10:00 AM" },
+                { s: "customer", who: "Customer", role: "Merchant", text: "Aro ekta problem, call den please " + (i + 1), time: "10:05 AM" },
+              ]
+            : [
+                { s: "customer", who: "Customer", role: "Merchant", text: "Amar order er problem", time: "9:00 AM" },
+                { s: "agent", who: "MD. SHOHANUR RAHMAN SWAMPOD", role: "Agent", text: "Solve kore diyechi, check korun " + (i + 1), time: "9:30 AM" },
+              ],
+        });
+      }
+
+      const body = document.getElementById("list-body");
+      const messagesEl = document.getElementById("messages");
+      const headEl = document.getElementById("thread-head");
+
+      const urlId = new URLSearchParams(location.search).get("ticket_id");
+      let selectedId = urlId && tickets.some((t) => t.id === urlId) ? urlId : tickets[0].id;
+
+      // virtualized list: only visible window is rendered
+      let topSpacer = document.createElement("div");
+      let bottomSpacer = document.createElement("div");
+      const inner = document.createElement("div");
+      body.append(topSpacer, inner, bottomSpacer);
+
+      function rowHeight() { return ROW_H; }
+
+      function renderWindow() {
+        const viewH = body.clientHeight || 400;
+        const first = Math.max(0, Math.floor(body.scrollTop / rowHeight()) - BUFFER);
+        const visible = Math.ceil(viewH / rowHeight()) + BUFFER * 2;
+        const last = Math.min(TOTAL, first + visible);
+
+        topSpacer.style.height = first * rowHeight() + "px";
+        bottomSpacer.style.height = (TOTAL - last) * rowHeight() + "px";
+        inner.replaceChildren();
+
+        for (let i = first; i < last; i++) {
+          const t = tickets[i];
+          const row = document.createElement("div");
+          row.className = "row" + (t.id === selectedId ? " sel" : "");
+          row.dataset.id = t.id;
+          row.innerHTML =
+            '<div class="avatar">' + t.name[0] + "</div>" +
+            '<div class="row-main">' +
+            '<div class="row-top"><b>#' + t.id + " " + t.name + '</b><span class="rel">' + t.rel + "</span></div>" +
+            '<div class="subj">' + t.subject + "</div>" +
+            '<div class="snippet">' + t.snippet + "</div>" +
+            "</div>";
+          row.addEventListener("click", () => selectTicket(t.id));
+          inner.appendChild(row);
+        }
+      }
+
+      body.addEventListener("scroll", renderWindow);
+
+      function selectTicket(id) {
+        const t = tickets.find((x) => x.id === id);
+        if (!t) return;
+        selectedId = id;
+        headEl.innerHTML = t.name + ' <span>#' + t.id + "</span>";
+        messagesEl.replaceChildren();
+        for (const m of t.msgs) {
+          const msg = document.createElement("div");
+          msg.className = "msg " + m.s;
+          msg.innerHTML =
+            '<div class="who">' + m.who + " <span>" + m.role + "</span></div>" +
+            '<div class="bubble">' + m.text + "</div>" +
+            '<div class="foot2"><span class="time">' + m.time + "</span><span> &middot; Read</span></div>";
+          messagesEl.appendChild(msg);
+        }
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        renderWindow();
+      }
+
+      // scroll the selected row into view for realism
+      function revealSelected() {
+        const idx = tickets.findIndex((t) => t.id === selectedId);
+        if (idx >= 0) body.scrollTop = Math.max(0, idx * rowHeight() - 120);
+        renderWindow();
+      }
+
+      revealSelected();
+      selectTicket(selectedId);
+
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "src/content.css";
+      document.head.appendChild(link);
+
+      const script = document.createElement("script");
+      script.src = "src/content.js";
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

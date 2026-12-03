@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Steadfast Ticket Watch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <span class="logo">TW</span>
+      <div class="head-text">
+        <h1>Ticket Watch</h1>
+        <p>Connection status</p>
+      </div>
+    </header>
+
+    <main class="body">
+      <div class="conn-card">
+        <span class="conn-badge" id="conn-status">Checking…</span>
+        <p class="conn-detail" id="conn-detail">Checking connection…</p>
+      </div>
+      <div class="actions">
+        <button id="open-dashboard" class="btn primary" type="button">Open dashboard</button>
+      </div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

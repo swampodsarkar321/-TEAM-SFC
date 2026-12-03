@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Steadfast Ticket Watch — Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="logo">TW</div>
+        <div>
+          <h1>Steadfast Ticket Watch</h1>
+          <p>Support panel er ticket scan + customer reply detect</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Scan settings</h2>
+
+        <div class="row">
+          <label for="scanDelayMs">Per-ticket wait (ms)</label>
+          <div class="control">
+            <input id="scanDelayMs" type="number" min="200" max="6000" step="50" />
+            <small>Ticket kholar por eto ms wait kore message pora hoy. Slow panel hole value bariye din.</small>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="loadTimeoutMs">Ticket load timeout (ms)</label>
+          <div class="control">
+            <input id="loadTimeoutMs" type="number" min="1000" max="20000" step="250" />
+            <small>Eto somoyer moddhe ticket na khulle skip kore next-e jabe.</small>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="scanMode">Scan mode</label>
+          <div class="control">
+            <select id="scanMode">
+              <option value="auto">Auto (recommended)</option>
+              <option value="url">URL scan — reload per ticket</option>
+              <option value="click">Click scan — no reload</option>
+            </select>
+            <small>packzy panel-e URL scan beshi reliable. URL: <code>?ticket_id=...</code></small>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="loadAllRows">Load all rows</label>
+          <div class="control">
+            <label class="check"><input id="loadAllRows" type="checkbox" /> Scan er age pura Mine list load koro ("Load older tickets" auto click)</label>
+            <small>Sob ticket check korte chaile on rak hun. 297 ticket hole list load hote ~1 minute lagte pare.</small>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="autoScanOnLoad">Auto scan</label>
+          <div class="control">
+            <label class="check"><input id="autoScanOnLoad" type="checkbox" /> Panel khulle nijei scan start koro</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="quickCheckMinutes">Quick check every (min)</label>
+          <div class="control">
+            <input id="quickCheckMinutes" type="number" min="0" max="120" step="1" />
+            <small>0 = off. Proti eto minute por shudhu list-er preview check kore — notun customer reply thakle oi ticket gulo khola hoy ar alert dey. Support tab khola thakte hobe; ticket page-e auto navigate kore na.</small>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="confirmScan">Confirm before scan</label>
+          <div class="control">
+            <label class="check"><input id="confirmScan" type="checkbox" /> Scan shuru korar age confirm chao</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Display & alerts</h2>
+
+        <div class="row">
+          <label for="showBadges">Row badges</label>
+          <div class="control">
+            <label class="check"><input id="showBadges" type="checkbox" /> Ticket row-e "Customer replied / You replied" badge dekhao</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="liveWatch">Live watch</label>
+          <div class="control">
+            <label class="check"><input id="liveWatch" type="checkbox" /> Open ticket-e customer reply ashle sathe sathe detect koro</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="notify">Desktop alert</label>
+          <div class="control">
+            <label class="check"><input id="notify" type="checkbox" /> Customer reply detect hole Windows notification dao</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="openDashboard">Dashboard</label>
+          <div class="control">
+            <label class="check"><input id="openDashboard" type="checkbox" /> Scan sesh hole full details dashboard auto open koro</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Advanced (optional)</h2>
+        <p class="muted">
+          Normally kichu lagbe na. Panel er design change hole ei selector diye row / thread manually point korte parben.
+        </p>
+
+        <div class="row">
+          <label for="customListSelector">Ticket row selector</label>
+          <div class="control">
+            <input id="customListSelector" type="text" placeholder="e.g. .ticket-list .ticket-row" />
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="customThreadSelector">Message thread selector</label>
+          <div class="control">
+            <input id="customThreadSelector" type="text" placeholder="e.g. .conversation-thread" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Panel domain</h2>
+        <p class="muted">
+          Default-e <code>dash.packzy.com</code> ar <code>*.steadfast.com.bd</code> support kore. Onno domain hole ekhane add korun (permission chabe).
+        </p>
+        <div class="inline">
+          <input id="domain" type="text" placeholder="office.example.com" />
+          <button id="grant" class="btn">Grant &amp; enable</button>
+        </div>
+        <p class="status" id="domainStatus"></p>
+      </section>
+
+      <div class="savebar">
+        <button id="save" class="btn primary">Save settings</button>
+        <button id="reset" class="btn danger">Reset scanned data</button>
+        <span class="status" id="status"></span>
+      </div>
+
+      <section class="card help">
+        <h2>Kivabe kaj kore</h2>
+        <ol>
+          <li>Support panel khulun (<code>dash.packzy.com/admin/support</code>), page refresh din. Extension nijei <b>Mine</b> section select korbe.</li>
+          <li>Ticket list er upor <b>Ticket Watch</b> panel ashbe (right-bottom).</li>
+          <li><b>Scan all tickets</b> chapun. Age pura list scroll kore sob row load hobe, tarpor protiti ticket page reload hoye last message check kore.</li>
+          <li>Last message customer er hole row-e lal <b>● Customer replied</b> badge + time dekhabe.</li>
+          <li>Apni reply dile live watch seta auto <b>✓ You replied</b> kore dibe.</li>
+          <li>Scan sesh hole <b>full dashboard</b> auto khulbe — sob ticket details, search, filter, section, ticket link.</li>
+        </ol>
+        <p class="muted">
+          Note: scan korle ticket gulo open hoy, tai panel-e mark-as-read hote pare. Ei extension kono data
+          bahire pathay na — sob local browser storage-e thake.
+        </p>
+      </section>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>

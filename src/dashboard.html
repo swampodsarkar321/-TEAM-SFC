@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b3f46" />
+    <meta name="description" content="Steadfast Ticket Watch — professional support command center. Scan your Mine queue, see who needs reply, track SLA, and triage tickets." />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Ticket Watch — Command Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">TW</div>
+        <div class="brand-text">
+          <div class="brand-line">
+            <h1>Ticket Watch</h1>
+            <span class="plan-pill">Mine queue</span>
+            <span class="conn-pill" id="conn-pill" title="Support tab status">
+              <span class="conn-dot"></span>
+              <span id="conn-text">Checking tab…</span>
+            </span>
+          </div>
+          <p id="site">Steadfast Support Command Center</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="scan-status-pill" id="scan-status-pill">Not scanned yet</span>
+        <span class="sync" id="sync">Saved data</span>
+        <button id="open-support" class="btn ghost" type="button" title="Support panel tab khulun">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path d="M15 3h6v6" /><path d="M10 14L21 3" /></svg>
+          <span>Panel</span>
+        </button>
+        <button id="sidebar-toggle" class="btn ghost sidebar-toggle" type="button" aria-label="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+        </button>
+        <button id="refresh" class="btn ghost" type="button" title="Refresh data">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></svg>
+          <span>Refresh</span>
+        </button>
+        <button id="print" class="btn ghost" type="button" title="Print / PDF export">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z" /></svg>
+          <span>Print</span>
+        </button>
+        <button id="export" class="btn ghost" type="button" title="Export visible tickets as CSV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
+          <span>Export</span>
+        </button>
+        <button id="quick" class="btn ghost" type="button" title="Shudhu list-er notun activity check kore (fast)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7z" /></svg>
+          <span>Quick check</span>
+        </button>
+        <button id="scan" class="btn primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 12h8M12 8v8" /></svg>
+          <span id="scan-label">Scan all Mine tickets</span>
+        </button>
+        <button id="theme-toggle" class="btn ghost icon-only" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">
+          <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+        </button>
+        <button id="settings" class="btn ghost icon-only" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-layout">
+    <div class="login-gate" id="login-gate" hidden>
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="logo">TW</div>
+          <h2>Ticket Watch</h2>
+          <p class="muted">Steadfast support command center</p>
+        </div>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-tab="login">Login</button>
+          <button type="button" class="auth-tab" data-tab="signup">Sign up</button>
+        </div>
+        <div class="auth-form" id="auth-form-login">
+          <div class="input-group"><label>Email</label><input type="email" id="auth-email" placeholder="you@example.com" /></div>
+          <div class="input-group"><label>Password</label><input type="password" id="auth-pass" placeholder="••••••••" /></div>
+          <button type="button" class="btn primary auth-submit" id="auth-login">Login</button>
+        </div>
+        <div class="auth-form" id="auth-form-signup" hidden>
+          <div class="input-group"><label>Email</label><input type="email" id="su-email" placeholder="you@example.com" /></div>
+          <div class="input-group"><label>Password</label><input type="password" id="su-pass" placeholder="••••••••" /></div>
+          <div class="input-group"><label>Packzy admin ID</label><input type="text" id="su-adminid" placeholder="e.g. 12345" /></div>
+          <button type="button" class="btn primary auth-submit" id="auth-signup">Create account</button>
+        </div>
+        <p class="muted auth-status" id="auth-status"></p>
+      </div>
+    </div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" aria-label="Dashboard sections">
+      <div class="sidebar-profile" id="sidebar-profile">
+        <div class="sp-avatar">U</div>
+        <div class="sp-info">
+          <div class="sp-email" id="sp-email">Not logged in</div>
+          <div class="sp-admin" id="sp-admin">Admin ID: —</div>
+          <div class="sp-joined" id="sp-joined">Joined: —</div>
+        </div>
+        <button type="button" class="sp-logout" id="sp-logout" title="Logout">⎋</button>
+      </div>
+      <button class="side-item active" data-view="home" type="button">
+        <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9 9 9M5 10v10h14V10" /></svg></span><span>Home</span>
+      </button>
+      <button class="side-item" data-view="tickets" type="button">
+        <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></span><span>All tickets</span>
+      </button>
+      <button class="side-item" data-view="notifications" type="button">
+        <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" /></svg></span><span>Notifications</span>
+      </button>
+      <button class="side-item" data-view="performance" type="button">
+        <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 3 3 5-6" /></svg></span><span>Performance</span>
+      </button>
+      <button class="side-item" data-view="settings" type="button">
+        <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></span><span>Settings</span>
+      </button>
+      <button class="side-item admin-only" data-view="admin" type="button" hidden>
+        <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 9l6-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Admin</span>
+      </button>
+    </aside>
+
+    <main class="wrap" id="main-content">
+      <div class="view active" data-view="home">
+        <section class="panel-card home-hero">
+          <div class="home-hero-text">
+            <h2>Command center</h2>
+            <p class="muted">Mine queue-er live overview — scan, triage, reply.</p>
+          </div>
+          <div class="home-hero-actions">
+            <button type="button" class="btn primary" id="home-scan">Scan all Mine</button>
+            <button type="button" class="btn ghost" id="home-quick">Quick check</button>
+          </div>
+        </section>
+        <div class="home-grid">
+          <div class="home-chart panel-card">
+            <h3>Queue status</h3>
+            <div class="chart-bars">
+              <div class="chart-bar"><span>Replied</span><div class="bar"><i style="width:0%" data-chart="done"></i></div><b data-chartval="done">0</b></div>
+              <div class="chart-bar"><span>Needs reply</span><div class="bar"><i style="width:0%" data-chart="needs"></i></div><b data-chartval="needs">0</b></div>
+              <div class="chart-bar"><span>24h+ waiting</span><div class="bar"><i style="width:0%" data-chart="stale"></i></div><b data-chartval="stale">0</b></div>
+              <div class="chart-bar"><span>Unknown</span><div class="bar"><i style="width:0%" data-chart="unknown"></i></div><b data-chartval="unknown">0</b></div>
+            </div>
+            <a href="#" id="see-all-link" class="see-all">See all tickets →</a>
+            <div class="mini-strip">
+              <div class="mini-row"><span>Total checked</span><b id="mini-total">0</b></div>
+              <div class="mini-row"><span>Reply coverage</span><b id="mini-rate">0%</b></div>
+              <div class="mini-bar"><i id="mini-bar-fill" style="width:0%"></i></div>
+            </div>
+          </div>
+          <div class="home-previews panel-card">
+            <h3>Latest 3 replied</h3>
+            <div id="home-previews" class="preview-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="view" data-view="tickets">
+
+      <section class="health-card" id="health-card" aria-label="Queue response health">
+        <div class="health-head">
+          <div class="health-title">
+            <span class="health-label">Queue health</span>
+            <strong id="health-rate">No scan data yet</strong>
+          </div>
+          <div class="health-legend">
+            <span class="leg"><i class="dot-done"></i>Replied <b id="leg-done">0</b></span>
+            <span class="leg"><i class="dot-needs"></i>Needs &lt;24h <b id="leg-needs">0</b></span>
+            <span class="leg"><i class="dot-stale"></i>24h+ SLA <b id="leg-stale">0</b></span>
+            <span class="leg"><i class="dot-unknown"></i>Unknown <b id="leg-unknown">0</b></span>
+          </div>
+        </div>
+        <div class="health-track" role="img" aria-label="Queue breakdown bar">
+          <span class="seg seg-done" id="seg-done"></span>
+          <span class="seg seg-needs" id="seg-needs"></span>
+          <span class="seg seg-stale" id="seg-stale"></span>
+          <span class="seg seg-unknown" id="seg-unknown"></span>
+        </div>
+      </section>
+
+      <section class="breakdown-card" id="breakdown-card" aria-label="Needs reply by section">
+        <div class="breakdown-head">
+          <strong>Needs reply by section</strong>
+          <button type="button" class="btn-mini" id="sla-btn" title="Configure SLA thresholds">SLA</button>
+        </div>
+        <div class="breakdown-list" id="breakdown-list"></div>
+      </section>
+
+      <section class="diff-banner" id="diff-banner" hidden>
+        <span class="diff-dot"></span>
+        <div class="diff-text">
+          <b id="diff-count">0</b> new customer replies <span id="diff-time"></span>
+        </div>
+        <button id="diff-show" class="diff-show" type="button">Dekhun</button>
+        <button id="diff-close" class="diff-close" type="button" aria-label="Dismiss">×</button>
+      </section>
+
+      <section class="progress-card" id="progress" hidden>
+        <div class="progress-head">
+          <div class="progress-title-wrap">
+            <span class="progress-pulse"></span>
+            <div>
+              <strong id="progress-title">Scanning…</strong>
+              <span class="progress-phase" id="progress-phase">Running in background</span>
+            </div>
+          </div>
+          <div class="progress-right">
+            <span class="progress-eta" id="progress-eta"></span>
+            <span class="progress-pill" id="progress-count">0 / 0</span>
+          </div>
+        </div>
+        <div class="bar"><span id="bar"></span></div>
+        <div class="progress-foot">
+          <p id="progress-current" class="muted"></p>
+          <button id="progress-stop" class="btn-mini danger" type="button">Stop scan</button>
+        </div>
+      </section>
+
+      <section class="controls-card">
+        <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Ticket filters">
+          <button type="button" class="pill active" data-filter="all">All <span id="pill-all">0</span></button>
+          <button type="button" class="pill pill-needs" data-filter="needs">Needs reply <span id="pill-needs">0</span></button>
+          <button type="button" class="pill pill-new" data-filter="new" id="pill-new-btn" hidden>New <span id="pill-new">0</span></button>
+          <button type="button" class="pill pill-stale" data-filter="stale24">24h+ <span id="pill-stale24">0</span></button>
+          <button type="button" class="pill pill-hot" data-filter="stale48">48h+ <span id="pill-stale48">0</span></button>
+          <button type="button" class="pill pill-done" data-filter="done">You replied <span id="pill-done">0</span></button>
+          <button type="button" class="pill" data-filter="unknown">Unknown <span id="pill-unknown">0</span></button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <input id="search" type="search" placeholder="Search customer, #id, subject, message… (press /)" />
+            <kbd class="search-kbd" id="search-kbd">/</kbd>
+          </div>
+          <select id="section" title="Section">
+            <option value="all">All sections</option>
+          </select>
+          <select id="sort" title="Sort" aria-label="Sort">
+            <option value="activity">Newest activity</option>
+            <option value="urgent">Urgent first (Needs reply)</option>
+            <option value="oldest">Oldest activity</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="checked">Recently checked</option>
+          </select>
+          <select id="autorefresh" title="Auto-refresh interval">
+            <option value="0">Auto-refresh: off</option>
+            <option value="3000">Auto-refresh: 3s</option>
+            <option value="5000" selected>Auto-refresh: 5s</option>
+            <option value="10000">Auto-refresh: 10s</option>
+          </select>
+          <button id="clear-filters" class="btn-clear" type="button" hidden>Clear</button>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <div class="table-top">
+          <div class="table-title">
+            <h2>Tickets</h2>
+            <span class="count-chip" id="shown">0</span>
+          </div>
+          <span class="table-hint">Row click kore message preview dekhun · #id click kore copy korun</span>
+        </div>
+        <div class="table-head">
+          <span class="col-customer">Customer</span>
+          <span class="col-subject">Subject / last message</span>
+          <span class="col-sender">Last sender</span>
+          <span class="col-time">Last activity</span>
+          <span class="col-open"></span>
+        </div>
+        <div class="rows" id="rows"></div>
+        <div class="load-more-bar" id="load-more-bar" hidden>
+          <button id="page-prev" class="btn-outline" type="button">Previous</button>
+          <span id="page-info">Page 1 of 1</span>
+          <button id="page-next" class="btn-outline" type="button">Next</button>
+        </div>
+      </section>
+
+      </div>
+      <div class="view" data-view="notifications">
+        <section class="panel-card">
+          <h2>Notifications</h2>
+          <p class="muted">New customer replies will appear here.</p>
+          <div id="notif-list" class="notif-list"></div>
+        </section>
+      </div>
+      <div class="view" data-view="performance">
+        <section class="panel-card">
+          <h2>Performance</h2>
+          <div class="perf-grid">
+            <div class="perf-card"><span>Total checked</span><b id="perf-total">0</b></div>
+            <div class="perf-card"><span>Needs reply</span><b id="perf-needs">0</b></div>
+            <div class="perf-card"><span>You replied</span><b id="perf-done">0</b></div>
+            <div class="perf-card"><span>24h+ SLA</span><b id="perf-stale">0</b></div>
+            <div class="perf-card"><span>Response rate</span><b id="perf-rate">0%</b></div>
+            <div class="perf-card"><span>Avg wait (needs)</span><b id="perf-avgwait">—</b></div>
+            <div class="perf-card"><span>SLA compliance</span><b id="perf-sla">0%</b></div>
+            <div class="perf-card"><span>Unknown</span><b id="perf-unknown">0</b></div>
+          </div>
+        </section>
+      </div>
+      <div class="view" data-view="module">
+        <section class="panel-card">
+          <h2 id="module-title">Module</h2>
+          <p class="muted">Ei module-ta ekhono in progress. Coming soon.</p>
+        </section>
+      </div>
+
+      <div class="view" data-view="admin">
+        <section class="panel-card">
+          <h2>Admin panel</h2>
+          <p class="muted">All users, all tickets, reply performance.</p>
+          <div class="admin-grid">
+            <div class="perf-card"><span>Total users</span><b id="admin-users">0</b></div>
+            <div class="perf-card"><span>Total tickets</span><b id="admin-tickets">0</b></div>
+            <div class="perf-card"><span>Not replied</span><b id="admin-notreplied">0</b></div>
+            <div class="perf-card"><span>Customer replied</span><b id="admin-custreply">0</b></div>
+          </div>
+          <h3>All users</h3>
+          <div id="admin-userlist" class="admin-userlist"></div>
+        </section>
+      </div>
+
+      <div class="view" data-view="settings">
+        <section class="panel-card">
+          <h2>Settings</h2>
+          <div class="settings-grid">
+            <label>Auto-refresh <select id="autorefresh2"><option value="0">Off</option><option value="3000">3s</option><option value="5000">5s</option><option value="10000">10s</option></select></label>
+            <label>SLA warn (h) <input type="number" id="sla-warn" min="1" /></label>
+            <label>SLA hot (h) <input type="number" id="sla-hot" min="1" /></label>
+          </div>
+          <button type="button" class="btn primary" id="save-settings">Save</button>
+          <p class="muted">Extension options: <button type="button" class="btn ghost" id="open-options">Open options page</button></p>
+        </section>
+      </div>
+
+      <p class="foot" id="foot">Not scanned yet</p>
+    </main>
+  </div>
+
+    <!-- In-dashboard confirm modal (avoids blocking background tab with window.confirm) -->
+    <div class="modal-backdrop" id="confirm-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <span class="modal-badge">Mine queue</span>
+          <h2 id="modal-title">Scan all Mine tickets?</h2>
+        </div>
+        <p class="modal-desc">
+          Dashboard thekei background-e apnar <b>Mine</b> section-er sob ticket load kore last reply check hobe. Support tab khola na thakle nijei background-e khule nibe — ei tab-e boshei live progress dekhte parben.
+        </p>
+        <label class="modal-check">
+          <input type="checkbox" id="modal-skip-next" />
+          <span>Porobortite confirm charai direct 1-click scan shuru koro</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" id="modal-cancel">Cancel</button>
+          <button type="button" class="btn-teal" id="modal-confirm">Start Scan Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="user-tickets-modal" hidden>
+      <div class="modal modal-wide" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h2 id="ut-title">Tickets</h2>
+          <button type="button" class="modal-close" id="ut-close">×</button>
+        </div>
+        <div class="ut-layout">
+          <aside class="ut-sidebar">
+            <button type="button" class="ut-side active" data-ut="all">All tickets</button>
+            <button type="button" class="ut-side" data-ut="missed">Missed reply</button>
+          </aside>
+          <div class="ut-body">
+            <table class="ut-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Subject</th><th>Last sender</th><th>Last activity</th><th>Status</th></tr></thead>
+              <tbody id="ut-tbody"></tbody>
+            </table>
+            <div class="pagination-bar">
+              <button type="button" id="ut-prev" class="btn-outline">Previous</button>
+              <span id="ut-info">Page 1 of 1</span>
+              <button type="button" id="ut-next" class="btn-outline">Next</button>
+              <button type="button" id="ut-copyall" class="btn ghost btn-sm">Copy all IDs</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>
