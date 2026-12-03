@@ -334,8 +334,8 @@ function getSetting(key, fallback) {
   if (settings && settings[key] != null) return settings[key];
   // defaults
   const defaults = {
-    scanDelayMs: 650,
-    loadTimeoutMs: 5500,
+    scanDelayMs: 300,
+    loadTimeoutMs: 3000,
     autoScanOnLoad: false,
     showBadges: true,
     notify: false,

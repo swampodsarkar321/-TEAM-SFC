@@ -20,8 +20,8 @@
   const SCAN_STOP = "sfwScanStop";
 
   const DEFAULTS = {
-    scanDelayMs: 650,
-    loadTimeoutMs: 5500,
+    scanDelayMs: 300,
+    loadTimeoutMs: 3000,
     autoScanOnLoad: false,
     showBadges: true,
     notify: false,

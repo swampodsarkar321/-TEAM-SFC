@@ -4,8 +4,8 @@ const el = (id) => document.getElementById(id);
 const KEY = "sfwSettingsV1";
 
 const DEFAULTS = {
-  scanDelayMs: 650,
-  loadTimeoutMs: 5500,
+  scanDelayMs: 300,
+  loadTimeoutMs: 3000,
   autoScanOnLoad: false,
   showBadges: true,
   notify: false,
