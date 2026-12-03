@@ -216,6 +216,7 @@ let customDomain = "";
 let toastTimer = 0;
 let stopped = false;
 let notesMap = {};
+let snoozedMap = {};
 let slaWarn = 24;
 let slaHot = 48;
 let refreshMs = 5000;
@@ -282,6 +283,12 @@ function ticketLink(t) {
   if (base) return base.split("?")[0] + "?ticket_id=" + encodeURIComponent(t.id);
   const origin = (data && data.origin) || "";
   return origin ? origin + "/admin/support?ticket_id=" + encodeURIComponent(t.id) : "";
+}
+
+function isUrgent(t) {
+  const txt = ((t.subject || "") + " " + (t.lastMessagePreview || "") + " " + (t.snippet || "")).toLowerCase();
+  const keys = ["refund", "cancel", "complain", "urgent", "kothay", "problem", "issue", "damaged", "missing", "delay"];
+  return keys.some((k) => txt.includes(k));
 }
 
 function senderInfo(t) {
@@ -381,6 +388,19 @@ function promptSla() {
   try { localStorage.setItem("sfwSlaWarn", String(slaWarn)); localStorage.setItem("sfwSlaHot", String(slaHot)); } catch (e) { /* ignore */ }
   render();
   showToast("SLA thresholds updated");
+}
+
+function loadSnoozed() {
+  try { snoozedMap = JSON.parse(localStorage.getItem("sfwSnoozedV1") || "{}"); } catch (e) { snoozedMap = {}; }
+}
+function saveSnoozed() {
+  try { localStorage.setItem("sfwSnoozedV1", JSON.stringify(snoozedMap)); } catch (e) { /* ignore */ }
+}
+function isSnoozed(id) {
+  const exp = snoozedMap[id];
+  if (!exp) return false;
+  if (Date.now() > exp) { delete snoozedMap[id]; saveSnoozed(); return false; }
+  return true;
 }
 
 async function loadStored() {
@@ -525,7 +545,7 @@ function visibleTickets() {
   const q = query.trim().toLowerCase();
 
   let out = all.filter((t) => {
-    if (filter === "needs" && !t.needsReply) return false;
+    if (isSnoozed(t.id)) return false;
     if (filter === "done" && !(t.lastSender === "agent" && !t.needsReply)) return false;
     if (filter === "unknown" && (t.lastSender === "agent" || t.lastSender === "customer")) return false;
     if (filter === "new") {
@@ -641,6 +661,14 @@ function renderRows() {
     idc.className = "id-chip";
     idc.textContent = "#" + t.id;
     meta.appendChild(idc);
+    if (isUrgent(t)) {
+      const uf = document.createElement("span");
+      uf.className = "urgent-flag";
+      uf.textContent = "\u26A0 Urgent";
+      uf.title = "Urgent keyword detected";
+      meta.appendChild(uf);
+    }
+
     if (t.section) {
       const sc = document.createElement("span");
       sc.className = "section-chip";
@@ -707,6 +735,22 @@ function renderRows() {
       editNote(t.id);
     });
     open.appendChild(noteBtn);
+    const snoozeBtn = document.createElement("button");
+    snoozeBtn.className = "note-btn";
+    snoozeBtn.type = "button";
+    snoozeBtn.title = "Snooze";
+    snoozeBtn.textContent = "\u23F8";
+    snoozeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const choice = window.prompt("Snooze for hours (1/3/24):", "1");
+      const h = Number(choice);
+      if (!Number.isFinite(h) || h <= 0) return;
+      snoozedMap[t.id] = Date.now() + h * 3600000;
+      saveSnoozed();
+      render();
+      showToast("Snoozed for " + h + "h");
+    });
+    open.appendChild(snoozeBtn);
     const note = notesMap[t.id];
     if (note) {
       const ind = document.createElement("span");
@@ -1761,6 +1805,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) { /* ignore */ }
   applyTheme(savedTheme);
   loadPrefs();
+  loadSnoozed();
   await loadNotes();
   await loadSettings();
   bind();
@@ -1847,6 +1892,7 @@ window.__SFW_DASH__ = {
     renderProgress();
   },
 };
+
 
 
 
