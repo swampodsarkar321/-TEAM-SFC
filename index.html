@@ -2,10 +2,96 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0; url=src/dashboard.html" />
-    <title>Ticket Watch Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Steadfast Ticket Watch — Download</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: radial-gradient(circle at top right, rgba(16,185,129,0.08), transparent 40%), #0b1220;
+        color: #e5e7eb;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        max-width: 640px;
+        width: 100%;
+        background: #111827;
+        border: 1px solid rgba(148,163,184,0.14);
+        border-radius: 20px;
+        padding: 40px 36px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        text-align: center;
+      }
+      .logo { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(135deg, #10b981, #0ea5e9); font-weight: 800; font-size: 20px; color: #04211f; }
+      h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+      .sub { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+      .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        margin: 6px;
+        transition: transform 0.15s ease;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn.primary { background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff; }
+      .btn.ghost { background: rgba(255,255,255,0.08); color: #e5e7eb; border: 1px solid rgba(148,163,184,0.2); }
+      .features { text-align: left; margin: 24px 0; padding: 16px; background: #1e293b; border-radius: 12px; border: 1px solid rgba(148,163,184,0.14); }
+      .features h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 10px; }
+      .features ul { list-style: none; padding: 0; }
+      .features li { padding: 6px 0; font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }
+      .features li::before { content: "✓"; color: #10b981; font-weight: 700; }
+      .steps { text-align: left; margin: 20px 0; }
+      .steps h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 10px; }
+      .steps ol { padding-left: 20px; color: #cbd5e1; font-size: 13px; line-height: 1.8; }
+      .foot { margin-top: 24px; font-size: 11px; color: #64748b; }
+      .foot a { color: #38bdf8; text-decoration: none; }
+    </style>
   </head>
   <body>
-    <p>Redirecting to <a href="src/dashboard.html">dashboard</a>…</p>
+    <div class="card">
+      <div class="logo">TW</div>
+      <h1>Steadfast Ticket Watch</h1>
+      <p class="sub">Chrome Extension for Steadfast support panel — scan Mine tickets, detect customer replies, track SLA.</p>
+
+      <a class="btn primary" href="https://github.com/swampodsarkar321/-TEAM-SFC/archive/refs/heads/main.zip" download>⬇ Download Extension (ZIP)</a>
+      <a class="btn ghost" href="src/dashboard.html">Open dashboard (view only)</a>
+
+      <div class="features">
+        <h3>Features</h3>
+        <ul>
+          <li>Scan all Mine tickets (auto-load all rows)</li>
+          <li>Customer vs agent reply badge on each ticket</li>
+          <li>Last reply time + SLA tracking (24h / 48h)</li>
+          <li>Floating quick panel on support page</li>
+          <li>Full dashboard with search, filter, sort, pagination</li>
+          <li>Firebase login/signup + admin panel</li>
+          <li>Live watch + auto-refresh + desktop notifications</li>
+          <li>Export CSV / TXT, print view, dark-friendly UI</li>
+        </ul>
+      </div>
+
+      <div class="steps">
+        <h3>How to install</h3>
+        <ol>
+          <li>Download the ZIP above and extract it.</li>
+          <li>Open Chrome → <code>chrome://extensions</code></li>
+          <li>Enable "Developer mode" (top right).</li>
+          <li>Click "Load unpacked" and select the extracted folder.</li>
+          <li>Log in to dash.packzy.com, then click the extension icon.</li>
+        </ol>
+      </div>
+
+      <p class="foot">Steadfast Ticket Watch · v2.3.1 · <a href="https://github.com/swampodsarkar321/-TEAM-SFC">Source on GitHub</a></p>
+    </div>
   </body>
 </html>
