@@ -32,6 +32,7 @@
       </div>
 
       <div class="top-actions">
+        <button id="open-admin" class="btn ghost" type="button" title="Admin panel" style="display:none;">Admin</button>
         <span class="scan-status-pill" id="scan-status-pill">Not scanned yet</span>
         <span class="sync" id="sync">Saved data</span>
         <button id="open-support" class="btn ghost" type="button" title="Support panel tab khulun">
@@ -121,9 +122,6 @@
       </button>
       <button class="side-item" data-view="settings" type="button">
         <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></span><span>Settings</span>
-      </button>
-      <button class="side-item admin-only" data-view="admin" type="button" hidden>
-        <span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 9l6-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Admin</span>
       </button>
     </aside>
 
@@ -312,16 +310,6 @@
         </section>
       </div>
 
-      <div class="view" data-view="admin">
-        <section class="panel-card">
-          <h2>Admin panel</h2>
-          <p class="muted">All users, all tickets, reply performance.</p>
-          <div class="admin-grid">
-            <div class="perf-card"><span>Total users</span><b id="admin-users">0</b></div>
-            <div class="perf-card"><span>Total tickets</span><b id="admin-tickets">0</b></div>
-            <div class="perf-card"><span>Not replied</span><b id="admin-notreplied">0</b></div>
-            <div class="perf-card"><span>Customer replied</span><b id="admin-custreply">0</b></div>
-          </div>
           <h3>All users</h3>
           <div id="admin-userlist" class="admin-userlist"></div>
         </section>

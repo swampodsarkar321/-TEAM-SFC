@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ticket Watch — Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">TW</div>
+        <div class="brand-text">
+          <div class="brand-line">
+            <h1>Admin Panel</h1>
+            <span class="plan-pill">Admin</span>
+          </div>
+          <p>Steadfast support — admin console</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="back-dashboard" class="btn ghost" type="button">Dashboard</button>
+        <button id="refresh" class="btn ghost" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <div class="login-gate" id="login-gate" hidden>
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="logo">TW</div>
+          <h2>Admin Login</h2>
+          <p class="muted">Admin account diye login korun.</p>
+        </div>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-tab="login">Login</button>
+          <button type="button" class="auth-tab" data-tab="signup">Sign up</button>
+        </div>
+        <div class="auth-form" id="auth-form-login">
+          <div class="input-group"><label>Email</label><input type="email" id="auth-email" placeholder="you@example.com" /></div>
+          <div class="input-group"><label>Password</label><input type="password" id="auth-pass" placeholder="••••••••" /></div>
+          <button type="button" class="btn primary auth-submit" id="auth-login">Login</button>
+        </div>
+        <div class="auth-form" id="auth-form-signup" hidden>
+          <div class="input-group"><label>Email</label><input type="email" id="su-email" placeholder="you@example.com" /></div>
+          <div class="input-group"><label>Password</label><input type="password" id="su-pass" placeholder="••••••••" /></div>
+          <div class="input-group"><label>Packzy admin ID</label><input type="text" id="su-adminid" placeholder="e.g. 12345" /></div>
+          <button type="button" class="btn primary auth-submit" id="auth-signup">Create account</button>
+        </div>
+        <p class="muted auth-status" id="auth-status"></p>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <div class="view active" data-view="admin">
+        <section class="panel-card">
+          <h2>Admin panel</h2>
+          <p class="muted">All users, all tickets, reply performance.</p>
+          <div class="admin-grid">
+            <div class="perf-card"><span>Total users</span><b id="admin-users">0</b></div>
+            <div class="perf-card"><span>Total tickets</span><b id="admin-tickets">0</b></div>
+            <div class="perf-card"><span>Not replied</span><b id="admin-notreplied">0</b></div>
+            <div class="perf-card"><span>Customer replied</span><b id="admin-custreply">0</b></div>
+          </div>
+          <h3>All users</h3>
+          <p class="muted">Click a user to view their tickets.</p>
+          <div id="admin-userlist" class="admin-userlist"></div>
+        </section>
+      </div>
+    </main>
+
+    <div class="modal-backdrop" id="user-tickets-modal" hidden>
+      <div class="modal modal-wide" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h2 id="ut-title">Tickets</h2>
+          <button type="button" class="modal-close" id="ut-close">×</button>
+        </div>
+        <div class="ut-layout">
+          <aside class="ut-sidebar">
+            <button type="button" class="ut-side active" data-ut="all">All tickets</button>
+            <button type="button" class="ut-side" data-ut="missed">Missed reply</button>
+          </aside>
+          <div class="ut-body">
+            <table class="ut-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Subject</th><th>Last sender</th><th>Last activity</th><th>Status</th></tr></thead>
+              <tbody id="ut-tbody"></tbody>
+            </table>
+            <div class="pagination-bar">
+              <button type="button" id="ut-prev" class="btn-outline">Previous</button>
+              <span id="ut-info">Page 1 of 1</span>
+              <button type="button" id="ut-next" class="btn-outline">Next</button>
+              <button type="button" id="ut-copyall" class="btn ghost btn-sm">Copy all IDs</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>window.ADMIN_MODE = true;</script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

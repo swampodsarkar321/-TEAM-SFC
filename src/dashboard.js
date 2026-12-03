@@ -897,6 +897,10 @@ function renderHome() {
 }
 
 function render() {
+  if (window.ADMIN_MODE) {
+    renderAdmin();
+    return;
+  }
   const tickets = (data && data.tickets) || [];
   const s = stats(tickets);
 
@@ -1589,6 +1593,8 @@ function bind() {
   const utPrev = el("ut-prev"); if (utPrev) utPrev.addEventListener("click", () => { utPage = Math.max(0, utPage - 1); renderUt(); });
   const utCopyAll = el("ut-copyall"); if (utCopyAll) utCopyAll.addEventListener("click", () => { const filtered = utFilter === "missed" ? utTickets.filter((t) => t.needsReply) : utTickets; const ids = filtered.map((t) => t.id).join("\\n"); navigator.clipboard.writeText(ids).then(() => showToast(filtered.length + " IDs copied")).catch(() => {}); });
   const utNext = el("ut-next"); if (utNext) utNext.addEventListener("click", () => { utPage++; renderUt(); });
+  const backDash = el("back-dashboard"); if (backDash) backDash.addEventListener("click", () => { const url = IS_EXT ? chrome.runtime.getURL("src/dashboard.html") : "dashboard.html"; window.location.href = url; });
+  const openAdmin = el("open-admin"); if (openAdmin) { if (isAdmin()) openAdmin.style.display = ""; openAdmin.addEventListener("click", () => { const url = IS_EXT ? chrome.runtime.getURL("src/admin.html") : "admin.html"; window.open(url, "_blank"); }); }
   const openSupport = el("open-support");
   if (openSupport) openSupport.addEventListener("click", openSupportTab);
 
