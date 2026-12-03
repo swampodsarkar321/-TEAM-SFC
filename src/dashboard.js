@@ -217,6 +217,7 @@ let toastTimer = 0;
 let stopped = false;
 let notesMap = {};
 let snoozedMap = {};
+let pinnedMap = {};
 let slaWarn = 24;
 let slaHot = 48;
 let refreshMs = 5000;
@@ -396,6 +397,14 @@ function loadSnoozed() {
 function saveSnoozed() {
   try { localStorage.setItem("sfwSnoozedV1", JSON.stringify(snoozedMap)); } catch (e) { /* ignore */ }
 }
+function loadPinned() {
+  try { pinnedMap = JSON.parse(localStorage.getItem("sfwPinnedV1") || "{}"); } catch (e) { pinnedMap = {}; }
+}
+function savePinned() {
+  try { localStorage.setItem("sfwPinnedV1", JSON.stringify(pinnedMap)); } catch (e) { /* ignore */ }
+}
+function isPinned(id) { return !!pinnedMap[id]; }
+
 function isSnoozed(id) {
   const exp = snoozedMap[id];
   if (!exp) return false;
@@ -547,6 +556,7 @@ function visibleTickets() {
   let out = all.filter((t) => {
     if (isSnoozed(t.id)) return false;
     if (filter === "done" && !(t.lastSender === "agent" && !t.needsReply)) return false;
+    if (filter === "pinned" && !isPinned(t.id)) return false;
     if (filter === "unknown" && (t.lastSender === "agent" || t.lastSender === "customer")) return false;
     if (filter === "new") {
       const ids = (data && data.lastDiff && data.lastDiff.ids) || [];
@@ -735,6 +745,19 @@ function renderRows() {
       editNote(t.id);
     });
     open.appendChild(noteBtn);
+    const pinBtn = document.createElement("button");
+    pinBtn.className = "note-btn";
+    pinBtn.type = "button";
+    pinBtn.title = "Pin/Star";
+    pinBtn.textContent = isPinned(t.id) ? "\u2605" : "\u2606";
+    pinBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (pinnedMap[t.id]) delete pinnedMap[t.id]; else pinnedMap[t.id] = 1;
+      savePinned();
+      render();
+      showToast(isPinned(t.id) ? "Pinned" : "Unpinned");
+    });
+    open.appendChild(pinBtn);
     const snoozeBtn = document.createElement("button");
     snoozeBtn.className = "note-btn";
     snoozeBtn.type = "button";
@@ -1002,6 +1025,7 @@ function render() {
   setPill("pill-all", s.total);
   setPill("pill-needs", s.needs);
   setPill("pill-done", s.done);
+  setPill("pill-pinned", tickets.filter((t) => isPinned(t.id)).length);
   setPill("pill-unknown", s.unknown);
   setPill("pill-stale24", s.stale);
   setPill("pill-stale48", s.stale48);
@@ -1726,7 +1750,34 @@ function bind() {
       return;
     }
     if (e.key === "Escape") { hideConfirmModal(); return; }
+    if (e.key === "?") { showToast("Shortcuts: / search · j/k navigate · Enter open · r refresh · n note · s snooze · p pin · ? this help", 5000); return; }
     if (e.key === "r" || e.key === "R") { refresh(); return; }
+    const focused = document.querySelector(".rows .row.kb-focus");
+    if ((e.key === "n" || e.key === "N") && focused) {
+      // find ticket id from row
+      const idChip = focused.querySelector(".id-chip");
+      if (idChip) { const id = idChip.textContent.replace("#", "").trim(); editNote(id); }
+      return;
+    }
+    if ((e.key === "p" || e.key === "P") && focused) {
+      const idChip = focused.querySelector(".id-chip");
+      if (idChip) {
+        const id = idChip.textContent.replace("#", "").trim();
+        if (pinnedMap[id]) delete pinnedMap[id]; else pinnedMap[id] = 1;
+        savePinned(); render(); showToast(isPinned(id) ? "Pinned" : "Unpinned");
+      }
+      return;
+    }
+    if ((e.key === "s" || e.key === "S") && focused) {
+      const idChip = focused.querySelector(".id-chip");
+      if (idChip) {
+        const id = idChip.textContent.replace("#", "").trim();
+        const choice = window.prompt("Snooze for hours (1/3/24):", "1");
+        const h = Number(choice);
+        if (Number.isFinite(h) && h > 0) { snoozedMap[id] = Date.now() + h * 3600000; saveSnoozed(); render(); showToast("Snoozed for " + h + "h"); }
+      }
+      return;
+    }
     const rows = [...document.querySelectorAll(".rows .row")];
     if (!rows.length) return;
     let idx = rows.findIndex((r) => r.classList.contains("kb-focus"));
@@ -1805,8 +1856,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) { /* ignore */ }
   applyTheme(savedTheme);
   loadPrefs();
+  loadPrefs();
   loadSnoozed();
-  await loadNotes();
+  loadPinned();
   await loadSettings();
   bind();
   const gate = el("login-gate");
@@ -1892,6 +1944,7 @@ window.__SFW_DASH__ = {
     renderProgress();
   },
 };
+
 
 
 
