@@ -4,6 +4,7 @@ const STORE_STATE = "sfwStateV1";
 const STORE_SETTINGS = "sfwSettingsV1";
 const STORE_CUSTOM_DOMAIN = "sfwCustomDomain";
 const DEFAULT_SUPPORT_URL = "https://dash.packzy.com/admin/support";
+const IS_EXT = typeof chrome !== "undefined" && !!chrome.storage && !!chrome.storage.local;
 
 const FB_API_KEY = "AIzaSyD-C5GEp8T_TTrC2w4GWdALeEyAh-NCDNg";
 const FB_DB_URL = "https://support-ticket-tracker-52d85-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -295,6 +296,7 @@ function activityMs(t) {
 }
 
 async function loadNotes() {
+  if (!IS_EXT) { notesMap = {}; return; }
   try {
     const obj = await chrome.storage.local.get("sfwNotesV1");
     notesMap = (obj && obj.sfwNotesV1) || {};
@@ -320,6 +322,7 @@ function editNote(id) {
 
 /* ------------------------------- loading -------------------------------- */
 async function loadSettings() {
+  if (!IS_EXT) { settings = {}; customDomain = ""; return; }
   try {
     const obj = await chrome.storage.sync.get([STORE_SETTINGS, STORE_CUSTOM_DOMAIN]);
     const s = obj && obj[STORE_SETTINGS];
@@ -400,8 +403,21 @@ async function loadStored() {
     return null;
   }
 }
+async function loadFromFirebase() {
+  if (!fbUser || !fbUser.uid || !fbUser.idToken) return null;
+  try {
+    const res = await fetch(FB_DB_URL + "/users/" + fbUser.uid + "/tickets.json?auth=" + fbUser.idToken);
+    const val = await res.json();
+    if (val && Array.isArray(val.tickets)) {
+      return { origin: "", hostname: "", baseUrl: "", lastScanAt: val.lastScanAt || 0, lastQuickAt: 0, lastDiff: null, savedAt: val.savedAt || Date.now(), tickets: val.tickets };
+    }
+  } catch (e) { /* ignore */ }
+  return null;
+}
+
 
 async function askLiveState() {
+  if (!IS_EXT) return null;
   try {
     const tab = await findSupportTab();
     if (!tab || tab.id == null) return null;
@@ -431,6 +447,7 @@ async function askLiveState() {
 }
 
 async function findSupportTab() {
+  if (!IS_EXT) return null;
   const cd = customDomain || (await (async () => {
     try {
       const obj = await chrome.storage.sync.get(STORE_CUSTOM_DOMAIN);
@@ -1037,6 +1054,7 @@ async function findSupportTabCached() {
 }
 
 async function updateConnStatus() {
+  if (!IS_EXT) return;
   const pill = el("conn-pill");
   const text = el("conn-text");
   if (!pill || !text) return;
@@ -1339,13 +1357,18 @@ async function refresh() {
   const rowsEl = el("rows");
   const savedScroll = rowsEl ? rowsEl.scrollTop : 0;
   const savedWindow = window.scrollY;
-  const live = await askLiveState();
-  const stored = await loadStored();
+  let live = null;
+  let stored = null;
+  if (IS_EXT) {
+    live = await askLiveState();
+    stored = await loadStored();
+  } else {
+    stored = await loadFromFirebase();
+  }
   data = live || stored;
   render();
   renderProgress();
   await updateConnStatus();
-  // restore scroll position (non-intrusive live sync)
   const newRows = el("rows");
   if (newRows) newRows.scrollTop = savedScroll;
   window.scrollTo(0, savedWindow);
@@ -1576,7 +1599,19 @@ function bind() {
   const diffCloseEl = el("diff-close"); if (diffCloseEl) diffCloseEl.addEventListener("click", () => { dismissedDiffAt = (data && data.lastDiff && data.lastDiff.at) || 0; renderDiff(); });
   }
   const settingsBtn = el("settings");
-  if (settingsBtn) settingsBtn.addEventListener("click", () => { chrome.runtime.openOptionsPage(); });
+  if (settingsBtn) settingsBtn.addEventListener("click", () => { if (IS_EXT) chrome.runtime.openOptionsPage(); else window.open("https://dash.packzy.com", "_blank"); });
+  if (!IS_EXT) {
+    ["scan", "quick", "home-scan", "home-quick", "open-support"].forEach((id) => {
+      const e = el(id);
+      if (e) e.style.display = "none";
+    });
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.style.padding = "8px 16px";
+    note.textContent = "Scan is done via the Chrome extension. This web view reads synced data from Firebase.";
+    const main = document.querySelector(".wrap");
+    if (main) main.insertBefore(note, main.firstChild);
+  }
 
   // load more
   const pp = el("page-prev");
