@@ -2361,41 +2361,38 @@
     fabBadgeEl = document.getElementById("sfw-fab-badge");
 
     const loadAll = document.getElementById("sfw-loadall");
-    loadAll.checked = !!state.settings.loadAllRows;
-    loadAll.addEventListener("change", () => {
-      state.settings.loadAllRows = loadAll.checked;
-      saveSettings();
-    });
+    if (loadAll) { loadAll.checked = !!state.settings.loadAllRows; loadAll.addEventListener("change", () => { state.settings.loadAllRows = loadAll.checked; saveSettings(); }); }
 
-    scanBtn.addEventListener("click", () => {
-      if (state.scanning) {
-        stopScan();
-      } else {
-        startScan();
-      }
-    });
+    if (scanBtn) scanBtn.addEventListener("click", () => { if (state.scanning) stopScan(); else startScan(); });
 
-    document.getElementById("sfw-refresh").addEventListener("click", () => {
-      getThreadRoot(true);
-      collectRows(true);
-      refreshAllBadges();
-      renderPanel(true);
-      toast("Refreshed");
-    });
+    const refreshBtn = document.getElementById("sfw-refresh");
+    if (refreshBtn) refreshBtn.addEventListener("click", () => { getThreadRoot(true); collectRows(true); refreshAllBadges(); renderPanel(true); toast("Refreshed"); });
 
-    document.getElementById("sfw-dashboard").addEventListener("click", openDashboard);
+    const dashBtn = document.getElementById("sfw-dashboard");
+    if (dashBtn) dashBtn.addEventListener("click", openDashboard);
 
-    document.getElementById("sfw-min").addEventListener("click", () => setCollapsed(true));
-    document.getElementById("sfw-close").addEventListener("click", () => setHidden(true));
-    fabEl.addEventListener("click", () => setHidden(false));
+    const minBtn = document.getElementById("sfw-min");
+    if (minBtn) minBtn.addEventListener("click", () => setCollapsed(true));
+    const closeBtn = document.getElementById("sfw-close");
+    if (closeBtn) closeBtn.addEventListener("click", () => setHidden(true));
+    if (fabEl) fabEl.addEventListener("click", () => setHidden(false));
 
-    document.getElementById("sfw-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-filter]");
-      if (!btn) return;
-      state.filter = btn.getAttribute("data-filter");
-      saveUi();
-      renderPanel();
-    });
+    const tabsEl = document.getElementById("sfw-tabs");
+    if (tabsEl) tabsEl.addEventListener("click", (e) => { const btn = e.target.closest("button[data-filter]"); if (!btn) return; state.filter = btn.getAttribute("data-filter"); saveUi(); renderPanel(); });
+
+    setupDrag();
+
+    if (state.uiPos) {
+      panelEl.style.left = state.uiPos.left + "px";
+      panelEl.style.top = state.uiPos.top + "px";
+      panelEl.style.right = "auto";
+      panelEl.style.bottom = "auto";
+    }
+
+    setCollapsed(state.collapsed);
+    setHidden(state.hidden);
+    renderPanel();
+    updateStatus();
 
     setupDrag();
 
@@ -2413,7 +2410,7 @@
   }
 
   function setupDrag() {
-    const handle = document.getElementById("sfw-drag");
+    const handle = document.getElementById("sfw-drag"); if (!handle) return;
     handle.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       if (e.target.closest("button")) return;
